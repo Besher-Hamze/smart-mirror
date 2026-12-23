@@ -350,16 +350,8 @@ def _to_pil(image) -> Image.Image:
     return ImageOps.exif_transpose(img).convert("RGB")
 
 
-def analyze(image, occasion, hijab_opt):
-    if image is None:
-        gr.Warning("ما في صورة. افتح الكاميرا ووقّف قدامها، أو ارفع صورة، وبعدين اضغط حلّل.")
-        yield (
-            None,
-            "<div dir='rtl' style='font-size:18px'>⚠️ ما في صورة. افتح الكاميرا ووقّف قدامها، أو ارفع صورة، وبعدين اضغط «حلّل».</div>",
-        )
-        return
-
-    yield None, "<div dir='rtl' style='font-size:18px'>جاري التحليل... لا تقفل الصفحة.</div>"
+def run_analysis(image, occasion, hijab_opt):
+    """التحليل الكامل. بترجع dict فيه كل النتائج (بيستعملها الموقع وتطبيق الموبايل)."""
     img = _to_pil(image)
     img.thumbnail((1024, 1024))
     rgb = np.array(img)
@@ -469,24 +461,60 @@ def analyze(image, occasion, hijab_opt):
     if missing:
         tips.append("ما ظهر بالصورة: " + "، ".join(missing) + " — وقّف بحيث يبين جسمك كامل.")
 
+    level = ("excellent" if total >= 85 else "very_good" if total >= 70
+             else "ok" if total >= 55 else "change")
+    return {
+        "occasion": occasion,
+        "total": total,
+        "verdict": verdict,
+        "level": level,
+        "harmony": harmony,
+        "skin": skin,
+        "parts": [{"key": k, "label": labels[k], "name": c["name"], "hex": c["hex"]} for k, c in colors.items()],
+        "hair": {"text": hair_text, "neat": hair_neat, "covered": bool(covered)},
+        "shoe": None if shoe_key is None else {"key": shoe_key, "label": SHOES[shoe_key][1], "ok": bool(shoe_ok)},
+        "style": {
+            "key": best_style,
+            "label": STYLES[best_style][1],
+            "fit": round(fit, 3),
+            "probs": [{"key": k, "label": STYLES[k][1], "p": round(float(p), 3)} for k, p in zip(style_keys, sp)],
+        },
+        "notes": [{"ok": bool(ok), "text": t} for ok, t, _ in notes],
+        "tips": tips,
+        "missing": missing,
+        "overlay": overlay(img, seg),
+    }
+
+
+def analyze(image, occasion, hijab_opt):
+    if image is None:
+        gr.Warning("ما في صورة. افتح الكاميرا ووقّف قدامها، أو ارفع صورة، وبعدين اضغط حلّل.")
+        yield (
+            None,
+            "<div dir='rtl' style='font-size:18px'>⚠️ ما في صورة. افتح الكاميرا ووقّف قدامها، أو ارفع صورة، وبعدين اضغط «حلّل».</div>",
+        )
+        return
+
+    yield None, "<div dir='rtl' style='font-size:18px'>جاري التحليل... لا تقفل الصفحة.</div>"
+    r = run_analysis(image, occasion, hijab_opt)
+
     # --- HTML ---
-    rows = []
-    for k, c in colors.items():
-        rows.append(f"<li><b>{labels[k]}:</b> {swatch(c['hex'], c['name'])}</li>")
+    rows = [f"<li><b>{p['label']}:</b> {swatch(p['hex'], p['name'])}</li>" for p in r["parts"]]
+    skin = r["skin"]
     if skin:
         rows.insert(0, f"<li><b>لون البشرة:</b> {swatch(skin['hex'], skin['tone'])} — تحت اللون: {skin['undertone']}</li>")
-    rows.append(f"<li><b>الشعر:</b> {hair_text}</li>")
-    if shoe_key:
-        rows.append(f"<li><b>نوع الحذاء:</b> {SHOES[shoe_key][1]}</li>")
-    rows.append(f"<li><b>ستايل اللبس:</b> {STYLES[best_style][1]}</li>")
+    rows.append(f"<li><b>الشعر:</b> {r['hair']['text']}</li>")
+    if r["shoe"]:
+        rows.append(f"<li><b>نوع الحذاء:</b> {r['shoe']['label']}</li>")
+    rows.append(f"<li><b>ستايل اللبس:</b> {r['style']['label']}</li>")
 
-    harmony_html = "".join(f"<li>{'✅' if ok else '❌'} {t}</li>" for ok, t, _ in notes)
-    tips_html = "".join(f"<li>{t}</li>" for t in tips)
+    harmony_html = "".join(f"<li>{'✅' if n['ok'] else '❌'} {n['text']}</li>" for n in r["notes"])
+    tips_html = "".join(f"<li>{t}</li>" for t in r["tips"])
 
     html = f"""
     <div dir="rtl" style="text-align:right;line-height:1.9;font-size:16px">
-      <h2>النتيجة: {total}/100 — {verdict}</h2>
-      <p>المناسبة: <b>{occasion}</b> | تناسق الألوان: <b>{harmony}/100</b></p>
+      <h2>النتيجة: {r['total']}/100 — {r['verdict']}</h2>
+      <p>المناسبة: <b>{occasion}</b> | تناسق الألوان: <b>{r['harmony']}/100</b></p>
       <h3>🔍 اللي شافه النظام</h3><ul>{''.join(rows)}</ul>
       <h3>🎨 تناسق الألوان</h3><ul>{harmony_html}</ul>
       <h3>💡 اقتراحات</h3><ul>{tips_html}</ul>
@@ -494,7 +522,7 @@ def analyze(image, occasion, hijab_opt):
       الحجاب والشعر أصعب نقطتين على الموديلات الجاهزة؛ إذا النتيجة غلط استخدم خيار «الحجاب» يدوياً.</p>
     </div>
     """
-    yield overlay(img, seg), html
+    yield r["overlay"], html
 
 
 # ----------------------------------------------------------------------------
