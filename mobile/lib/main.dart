@@ -19,7 +19,7 @@ class SmartMirrorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'المرآة الذكية',
+        title: appName,
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('ar'),
@@ -56,11 +56,11 @@ class _ShellState extends State<Shell> {
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
         backgroundColor: AppColors.surface.withValues(alpha: .96),
-        indicatorColor: AppColors.gold.withValues(alpha: .18),
+        indicatorColor: AppColors.wine.withValues(alpha: .6),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome, color: AppColors.gold), label: 'المرآة'),
-          NavigationDestination(icon: Icon(Icons.history_rounded), selectedIcon: Icon(Icons.history_rounded, color: AppColors.gold), label: 'السجل'),
-          NavigationDestination(icon: Icon(Icons.tune_rounded), selectedIcon: Icon(Icons.tune_rounded, color: AppColors.gold), label: 'الإعدادات'),
+          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome, color: AppColors.rose), label: 'المرآة'),
+          NavigationDestination(icon: Icon(Icons.history_rounded), selectedIcon: Icon(Icons.history_rounded, color: AppColors.rose), label: 'السجل'),
+          NavigationDestination(icon: Icon(Icons.tune_rounded), selectedIcon: Icon(Icons.tune_rounded, color: AppColors.rose), label: 'الإعدادات'),
         ],
       ),
     );

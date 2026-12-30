@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// خلفية داكنة مع توهج فيروزي وذهبي خفيف.
+/// خلفية داكنة مع توهج خمري ووردي خفيف.
 class AppBackground extends StatelessWidget {
   final Widget child;
   const AppBackground({super.key, required this.child});
@@ -19,8 +19,8 @@ class AppBackground extends StatelessWidget {
           ),
         ),
       ),
-      _glow(top: -120, right: -100, color: AppColors.teal, size: 320),
-      _glow(bottom: -140, left: -120, color: AppColors.gold, size: 340, alpha: .10),
+      _glow(top: -130, right: -110, color: AppColors.wine, size: 360, alpha: .45),
+      _glow(bottom: -150, left: -130, color: AppColors.rose, size: 340, alpha: .10),
       Positioned.fill(child: child),
     ]);
   }
@@ -72,7 +72,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 26, bottom: 12),
         child: Row(children: [
-          Icon(icon, size: 20, color: AppColors.gold),
+          Icon(icon, size: 20, color: AppColors.rose),
           const SizedBox(width: 8),
           Text(text, style: display(18)),
         ]),
@@ -98,13 +98,13 @@ class MirrorFrame extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [AppColors.gold.withValues(alpha: .85), AppColors.goldDeep.withValues(alpha: .35), AppColors.gold.withValues(alpha: .7)],
+          colors: [AppColors.champagne.withValues(alpha: .9), AppColors.wine, AppColors.champagne.withValues(alpha: .75)],
         ),
-        boxShadow: [BoxShadow(color: AppColors.teal.withValues(alpha: .14), blurRadius: 50, spreadRadius: 4)],
+        boxShadow: [BoxShadow(color: AppColors.wine.withValues(alpha: .45), blurRadius: 60, spreadRadius: 6)],
       ),
       child: ClipRRect(
         borderRadius: inner,
-        child: ColoredBox(color: const Color(0xFF16232D), child: child),
+        child: ColoredBox(color: const Color(0xFF2A1520), child: child),
       ),
     );
   }
@@ -132,7 +132,7 @@ class _ScanOverlayState extends State<ScanOverlay> with SingleTickerProviderStat
         builder: (context, _) {
           final t = Curves.easeInOut.transform(_c.value);
           return Stack(children: [
-            Positioned.fill(child: ColoredBox(color: AppColors.teal.withValues(alpha: .10))),
+            Positioned.fill(child: ColoredBox(color: AppColors.champagne.withValues(alpha: .10))),
             Align(
               alignment: Alignment(0, -1 + 2 * t),
               child: Container(
@@ -141,11 +141,11 @@ class _ScanOverlayState extends State<ScanOverlay> with SingleTickerProviderStat
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [AppColors.teal.withValues(alpha: 0), AppColors.teal.withValues(alpha: .35), AppColors.teal.withValues(alpha: 0)],
+                    colors: [AppColors.champagne.withValues(alpha: 0), AppColors.champagne.withValues(alpha: .35), AppColors.champagne.withValues(alpha: 0)],
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Container(height: 2, color: AppColors.teal, margin: const EdgeInsets.symmetric(horizontal: 8)),
+                child: Container(height: 2, color: AppColors.champagne, margin: const EdgeInsets.symmetric(horizontal: 8)),
               ),
             ),
           ]);
@@ -219,13 +219,13 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.value != value || old.color != color;
 }
 
-/// زر رئيسي بتدرّج ذهبي.
-class GoldButton extends StatelessWidget {
+/// زر رئيسي بتدرّج خمري.
+class PrimaryButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final VoidCallback? onPressed;
   final bool busy;
-  const GoldButton({super.key, required this.label, required this.icon, this.onPressed, this.busy = false});
+  const PrimaryButton({super.key, required this.label, required this.icon, this.onPressed, this.busy = false});
 
   @override
   Widget build(BuildContext context) {
@@ -237,8 +237,9 @@ class GoldButton extends StatelessWidget {
         height: 58,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(colors: [AppColors.gold, AppColors.goldDeep]),
-          boxShadow: enabled ? [BoxShadow(color: AppColors.gold.withValues(alpha: .35), blurRadius: 24, offset: const Offset(0, 8))] : null,
+          gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [AppColors.wine, AppColors.wineDeep]),
+          border: Border.all(color: AppColors.rose.withValues(alpha: .25)),
+          boxShadow: enabled ? [BoxShadow(color: AppColors.wine.withValues(alpha: .55), blurRadius: 26, offset: const Offset(0, 8))] : null,
         ),
         child: Material(
           color: Colors.transparent,
@@ -247,11 +248,11 @@ class GoldButton extends StatelessWidget {
             onTap: enabled ? onPressed : null,
             child: Center(
               child: busy
-                  ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Color(0xFF1B1206)))
+                  ? const SizedBox(width: 26, height: 26, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
                   : Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(icon, color: const Color(0xFF1B1206)),
+                      Icon(icon, color: Colors.white),
                       const SizedBox(width: 10),
-                      Text(label, style: display(18, color: const Color(0xFF1B1206))),
+                      Text(label, style: display(18, color: Colors.white)),
                     ]),
             ),
           ),

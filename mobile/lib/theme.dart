@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// ألوان التطبيق: خلفية داكنة متل المراية، ذهبي للتمييز، وفيروزي للذكاء الاصطناعي.
+/// ألوان LookWise: خمري وبرغندي على خلفية داكنة، مع وردي فاتح للتمييز ولون شمبانيا للمسات الذهبية.
 class AppColors {
-  static const bg = Color(0xFF0A1016);
-  static const bgTop = Color(0xFF101C25);
-  static const surface = Color(0xFF131E27);
-  static const gold = Color(0xFFE3A15A);
-  static const goldDeep = Color(0xFFC77A2A);
-  static const teal = Color(0xFF4FC3D4);
-  static const text = Color(0xFFEAF1F5);
-  static const muted = Color(0xFF8FA3B0);
+  static const bg = Color(0xFF140A0F);
+  static const bgTop = Color(0xFF27101B);
+  static const surface = Color(0xFF211018);
+  static const wine = Color(0xFF9B2348);
+  static const wineDeep = Color(0xFF5C0F28);
+  static const rose = Color(0xFFF2A7B8);
+  static const champagne = Color(0xFFE8C7A0);
+  static const text = Color(0xFFF7EDF0);
+  static const muted = Color(0xFFB59AA4);
   static const line = Color(0x1FFFFFFF);
-  static const good = Color(0xFF4CC38A);
-  static const bad = Color(0xFFEF6B6B);
+  static const good = Color(0xFF5FD39A);
+  static const amber = Color(0xFFF2B25C);
+  static const bad = Color(0xFFFF6B6B);
 }
+
+const appName = 'LookWise';
+const appTagline = 'مستشارك الذكي لإطلالة مثالية';
 
 TextStyle display(double size, {FontWeight weight = FontWeight.w600, Color color = AppColors.text, double? height}) =>
     GoogleFonts.readexPro(fontSize: size, fontWeight: weight, color: color, height: height);
@@ -25,9 +30,9 @@ ThemeData buildTheme() {
     useMaterial3: true,
     scaffoldBackgroundColor: AppColors.bg,
     colorScheme: const ColorScheme.dark(
-      primary: AppColors.gold,
-      onPrimary: Color(0xFF1B1206),
-      secondary: AppColors.teal,
+      primary: AppColors.wine,
+      onPrimary: Colors.white,
+      secondary: AppColors.rose,
       surface: AppColors.surface,
       onSurface: AppColors.text,
       error: AppColors.bad,
@@ -48,24 +53,28 @@ ThemeData buildTheme() {
       fillColor: Colors.white.withValues(alpha: .05),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.line)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.gold)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.rose)),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: AppColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
   );
 }
 
-/// لون ونص كل مستوى من مستويات النتيجة (نفس حدود السيرفر: 85 / 70 / 55).
+/// لون ونص كل مستوى من مستويات النتيجة (نفس حدود الخادم: 85 / 70 / 55).
 Color levelColor(String level) => switch (level) {
       'excellent' => AppColors.good,
-      'very_good' => AppColors.teal,
-      'ok' => AppColors.gold,
+      'very_good' => AppColors.champagne,
+      'ok' => AppColors.amber,
       _ => AppColors.bad,
     };
 
 String levelLabel(String level) => switch (level) {
       'excellent' => 'ممتاز',
-      'very_good' => 'كتير منيح',
-      'ok' => 'مقبول مع شوية تعديلات',
-      _ => 'بدو تغيير',
+      'very_good' => 'جيد جداً',
+      'ok' => 'مقبول مع بعض التعديلات',
+      _ => 'يحتاج إلى تغيير',
     };
 
 Color hexColor(String hex) => Color(int.parse('FF${hex.replaceFirst('#', '')}', radix: 16));

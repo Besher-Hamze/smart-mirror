@@ -1,11 +1,11 @@
 {
-    "name": "smart_mirror",
-    "short_name": "smart_mirror",
+    "name": "LookWise",
+    "short_name": "LookWise",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "المرآة الذكية",
+    "background_color": "#140A0F",
+    "theme_color": "#9B2348",
+    "description": "مستشارك الذكي لإطلالة مثالية",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

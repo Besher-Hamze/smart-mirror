@@ -10,15 +10,15 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import 'result.dart';
 
-const _steps = ['عم نقسّم الجسم والملابس', 'عم نحلل الألوان والبشرة', 'عم نفحص الشعر والحذاء', 'عم نحسب الدرجة'];
+const _steps = ['جارٍ تقسيم الجسم والملابس', 'جارٍ تحليل الألوان والبشرة', 'جارٍ فحص الشعر والحذاء', 'جارٍ حساب الدرجة'];
 
 const _dailyTips = [
-  'لون قوي واحد مع ألوان هادئة هو أسهل توازن: جرّب الكحلي أو البيج مع قطعة ملونة وحدة.',
-  'الحذاء الحيادي (أسود، أبيض، بني) بيركب مع أغلب اللبس.',
-  'إذا الأعلى والأسفل بنفس اللون، كسّر اللون بجاكيت أو حزام.',
-  'الألوان المتجاورة على دائرة الألوان، متل الأزرق والسماوي، دايماً متناسقة.',
-  'للصورة الأوضح: وقّف بضو طبيعي وخلّي جسمك يبين كامل من الراس للحذاء.',
-  'للشغل والاجتماعات: قميص بلون هادئ مع بنطال قماش كحلي أو رمادي.',
+  'لون قوي واحد مع ألوان هادئة هو أسهل توازن: جرّب الكحلي أو البيج مع قطعة ملونة واحدة.',
+  'الحذاء الحيادي (أسود، أبيض، بني) يناسب معظم الإطلالات.',
+  'إذا كانت القطعتان العلوية والسفلية باللون نفسه، فاكسر اللون بسترة أو حزام.',
+  'الألوان المتجاورة على دائرة الألوان، مثل الأزرق والسماوي، متناسقة دائماً.',
+  'للحصول على صورة أوضح: قف في إضاءة طبيعية واحرص على ظهور جسمك كاملاً من الرأس إلى القدمين.',
+  'للعمل والاجتماعات: قميص بلون هادئ مع بنطال قماشي كحلي أو رمادي.',
 ];
 
 class HomeScreen extends StatefulWidget {
@@ -78,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
       final bytes = await x.readAsBytes();
       setState(() => _photo = bytes);
     } catch (_) {
-      _snack('ما قدرنا نفتح ${source == ImageSource.camera ? 'الكاميرا' : 'المعرض'}. تأكد من الأذونات.');
+      _snack('تعذّر فتح ${source == ImageSource.camera ? 'الكاميرا' : 'المعرض'}. تحقق من الأذونات.');
     }
   }
 
@@ -104,26 +104,53 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _online = true);
       await Navigator.of(context).push(resultRoute(r, photo: photo, speak: _store.autoSpeak));
     } on ApiException catch (e) {
-      _snack(e.message, settings: true);
-      _checkServer();
+      if (e.noPerson) {
+        _stepTimer?.cancel();
+        setState(() => _busy = false);
+        await _showNoPerson(e.message);
+      } else {
+        _snack(e.message, settings: true);
+        _checkServer();
+      }
     } finally {
       _stepTimer?.cancel();
       if (mounted) setState(() => _busy = false);
     }
   }
 
+  Future<void> _showNoPerson(String msg) => showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          icon: const Icon(Icons.person_off_rounded, size: 46, color: AppColors.rose),
+          title: Text(msg, textAlign: TextAlign.center, style: display(19)),
+          content: const Text(
+            'تأكد من وقوف الشخص أمام الكاميرا وظهور جسمه بوضوح، ثم حاول مرة أخرى.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: AppColors.muted, height: 1.6),
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(c),
+              style: FilledButton.styleFrom(backgroundColor: AppColors.wine, foregroundColor: Colors.white),
+              child: const Text('حسناً'),
+            ),
+          ],
+        ),
+      );
+
   void _snack(String msg, {bool settings = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg),
-      action: settings ? SnackBarAction(label: 'الإعدادات', textColor: AppColors.gold, onPressed: widget.onOpenSettings) : null,
+      action: settings ? SnackBarAction(label: 'الإعدادات', textColor: AppColors.rose, onPressed: widget.onOpenSettings) : null,
     ));
   }
 
   String get _greeting {
     final h = DateTime.now().hour;
     if (h < 12) return 'صباح الخير';
-    if (h < 18) return 'نهارك سعيد';
+    if (h < 18) return 'طاب يومك';
     return 'مساء الخير';
   }
 
@@ -137,9 +164,12 @@ class _HomeScreenState extends State<HomeScreen> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(_greeting, style: const TextStyle(color: AppColors.muted, fontSize: 15)),
-              const SizedBox(height: 2),
-              Text('جاهز تطلع؟', style: display(28, weight: FontWeight.w700)),
+              Text(_greeting, style: const TextStyle(color: AppColors.muted, fontSize: 14)),
+              ShaderMask(
+                shaderCallback: (r) => const LinearGradient(colors: [AppColors.rose, AppColors.champagne]).createShader(r),
+                child: Text(appName, style: display(32, weight: FontWeight.w700, color: Colors.white, height: 1.25)),
+              ),
+              Text(appTagline, style: const TextStyle(color: AppColors.muted, fontSize: 13.5)),
             ]),
           ),
           _ServerPill(online: _online, onTap: widget.onOpenSettings, onRetry: _checkServer),
@@ -166,9 +196,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   key: ValueKey(_step),
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.teal),
+                    const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.champagne),
                     const SizedBox(width: 8),
-                    Text('${_steps[_step]}...', style: const TextStyle(color: AppColors.teal, fontSize: 15)),
+                    Text('${_steps[_step]}...', style: const TextStyle(color: AppColors.champagne, fontSize: 15)),
                   ],
                 )
               : Row(key: const ValueKey('btns'), children: [
@@ -182,11 +212,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: TextButton.icon(
               onPressed: _useSample,
               icon: const Icon(Icons.image_outlined, size: 18),
-              label: const Text('جرّب بصورة مثال'),
+              label: const Text('جرّب بصورة نموذجية'),
               style: TextButton.styleFrom(foregroundColor: AppColors.muted),
             ),
           ),
-        const SectionTitle('وين رايح؟', Icons.place_rounded),
+        const SectionTitle('إلى أين تذهب؟', Icons.place_rounded),
         GridView.count(
           crossAxisCount: 3,
           shrinkWrap: true,
@@ -199,7 +229,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _OccasionTile(occasion: o, selected: o.name == _occasion, onTap: _busy ? null : () => setState(() => _occasion = o.name)),
           ],
         ),
-        const SectionTitle('هل في حجاب؟', Icons.face_retouching_natural_rounded),
+        const SectionTitle('هل يوجد حجاب؟', Icons.face_retouching_natural_rounded),
         SegmentedButton<String>(
           segments: const [
             ButtonSegment(value: 'auto', label: Text('تلقائي'), icon: Icon(Icons.auto_mode_rounded)),
@@ -212,28 +242,28 @@ class _HomeScreenState extends State<HomeScreen> {
           style: SegmentedButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: .04),
             foregroundColor: AppColors.muted,
-            selectedBackgroundColor: AppColors.gold.withValues(alpha: .18),
-            selectedForegroundColor: AppColors.gold,
+            selectedBackgroundColor: AppColors.wine.withValues(alpha: .55),
+            selectedForegroundColor: Colors.white,
             side: const BorderSide(color: AppColors.line),
             minimumSize: const Size.fromHeight(48),
           ),
         ),
         const SizedBox(height: 26),
-        GoldButton(
-          label: _photo == null ? 'اختار صورة أول' : 'حلّل مظهري',
+        PrimaryButton(
+          label: _photo == null ? 'اختر صورة أولاً' : 'حلّل مظهري',
           icon: Icons.auto_awesome_rounded,
           busy: _busy,
           onPressed: _photo == null ? null : _analyze,
         ),
         const SizedBox(height: 22),
         GlassCard(
-          tint: AppColors.teal,
+          tint: AppColors.rose,
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Icon(Icons.lightbulb_rounded, color: AppColors.teal),
+            const Icon(Icons.lightbulb_rounded, color: AppColors.rose),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('نصيحة اليوم', style: display(15, color: AppColors.teal)),
+                Text('نصيحة اليوم', style: display(15, color: AppColors.rose)),
                 const SizedBox(height: 4),
                 Text(_dailyTips[DateTime.now().difference(DateTime(2026)).inDays % _dailyTips.length],
                     style: const TextStyle(height: 1.6, fontSize: 14.5)),
@@ -260,11 +290,11 @@ class _EmptyMirror extends StatelessWidget {
         ),
         Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.accessibility_new_rounded, size: 64, color: AppColors.gold.withValues(alpha: .7)),
+            Icon(Icons.accessibility_new_rounded, size: 64, color: AppColors.rose.withValues(alpha: .7)),
             const SizedBox(height: 12),
-            Text('صوّر حالك من الراس للحذاء', style: display(16)),
+            Text('التقط صورة كاملة من الرأس إلى القدمين', textAlign: TextAlign.center, style: display(15.5)),
             const SizedBox(height: 4),
-            const Text('أو اختار صورة من المعرض', style: TextStyle(color: AppColors.muted, fontSize: 13.5)),
+            const Text('أو اختر صورة من المعرض', style: TextStyle(color: AppColors.muted, fontSize: 13.5)),
           ]),
         ),
       ]);
@@ -302,8 +332,8 @@ class _OccasionTile extends StatelessWidget {
         duration: const Duration(milliseconds: 220),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          color: selected ? AppColors.gold.withValues(alpha: .16) : Colors.white.withValues(alpha: .04),
-          border: Border.all(color: selected ? AppColors.gold : AppColors.line, width: selected ? 1.6 : 1),
+          color: selected ? AppColors.wine.withValues(alpha: .45) : Colors.white.withValues(alpha: .04),
+          border: Border.all(color: selected ? AppColors.rose : AppColors.line, width: selected ? 1.6 : 1),
         ),
         child: Material(
           color: Colors.transparent,
@@ -311,7 +341,7 @@ class _OccasionTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(18),
             onTap: onTap,
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(occasion.icon, color: selected ? AppColors.gold : AppColors.muted, size: 28),
+              Icon(occasion.icon, color: selected ? AppColors.rose : AppColors.muted, size: 28),
               const SizedBox(height: 8),
               Text(occasion.label,
                   textAlign: TextAlign.center,
@@ -330,7 +360,7 @@ class _ServerPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (color, text) = switch (online) {
-      null => (AppColors.muted, 'عم نتصل'),
+      null => (AppColors.muted, 'جارٍ الاتصال'),
       true => (AppColors.good, 'متصل'),
       false => (AppColors.bad, 'غير متصل'),
     };

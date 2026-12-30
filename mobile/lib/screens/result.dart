@@ -66,14 +66,14 @@ class _ResultScreenState extends State<ResultScreen> {
     } catch (_) {
       if (mounted) {
         setState(() => _speaking = false);
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('القراءة بالصوت مو متاحة على هالجهاز.')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('القراءة الصوتية غير متاحة على هذا الجهاز.')));
       }
     }
   }
 
   void _share() {
     final o = occasionByName(r.occasion);
-    final text = StringBuffer('المرآة الذكية: نتيجتي ${r.total}/100 (${levelLabel(r.level)}) لـ ${o.label}\n');
+    final text = StringBuffer('$appName: نتيجتي ${r.total}/100 (${levelLabel(r.level)}) لمناسبة: ${o.label}\n');
     for (final t in r.tips.take(3)) {
       text.writeln('• $t');
     }
@@ -110,7 +110,7 @@ class _ResultScreenState extends State<ResultScreen> {
                   ]),
                   const SizedBox(height: 22),
                   _photoCard(),
-                  const SectionTitle('اللي شافه النظام', Icons.visibility_rounded),
+                  const SectionTitle('ما رصده النظام', Icons.visibility_rounded),
                   _detected(),
                   const SectionTitle('نمط اللباس', Icons.checkroom_rounded),
                   GlassCard(
@@ -143,8 +143,8 @@ class _ResultScreenState extends State<ResultScreen> {
                             width: 28,
                             height: 28,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.gold.withValues(alpha: .18)),
-                            child: Text('${i + 1}', style: display(14, color: AppColors.gold)),
+                            decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.rose.withValues(alpha: .18)),
+                            child: Text('${i + 1}', style: display(14, color: AppColors.rose)),
                           ),
                           const SizedBox(width: 12),
                           Expanded(child: Text(t, style: const TextStyle(height: 1.55, fontSize: 15))),
@@ -153,7 +153,7 @@ class _ResultScreenState extends State<ResultScreen> {
                     ),
                   const SizedBox(height: 8),
                   const Text(
-                    'النتائج تقديرية وبتتأثر بالإضاءة وجودة الكاميرا. إذا الحجاب ما انكشف صح، اختار «نعم» يدوياً.',
+                    'النتائج تقديرية وتتأثر بالإضاءة وجودة الكاميرا. إذا لم يُكتشف الحجاب بشكل صحيح، فاختر «نعم» يدوياً.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.6),
                   ),
@@ -168,17 +168,17 @@ class _ResultScreenState extends State<ResultScreen> {
                   child: OutlinedButton.icon(
                     onPressed: _toggleSpeak,
                     icon: Icon(_speaking ? Icons.stop_rounded : Icons.volume_up_rounded),
-                    label: Text(_speaking ? 'إيقاف' : 'اسمع النتيجة'),
+                    label: Text(_speaking ? 'إيقاف' : 'استمع إلى النتيجة'),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.teal,
-                      side: BorderSide(color: AppColors.teal.withValues(alpha: .5)),
+                      foregroundColor: AppColors.champagne,
+                      side: BorderSide(color: AppColors.champagne.withValues(alpha: .5)),
                       minimumSize: const Size.fromHeight(52),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: GoldButton(label: 'تحليل جديد', icon: Icons.refresh_rounded, onPressed: () => Navigator.pop(context))),
+                Expanded(child: PrimaryButton(label: 'تحليل جديد', icon: Icons.refresh_rounded, onPressed: () => Navigator.pop(context))),
               ]),
             ),
           ]),
@@ -204,8 +204,8 @@ class _ResultScreenState extends State<ResultScreen> {
               showSelectedIcon: false,
               onSelectionChanged: (s) => setState(() => _showParts = s.first),
               style: SegmentedButton.styleFrom(
-                selectedBackgroundColor: AppColors.teal.withValues(alpha: .18),
-                selectedForegroundColor: AppColors.teal,
+                selectedBackgroundColor: AppColors.wine.withValues(alpha: .55),
+                selectedForegroundColor: Colors.white,
                 foregroundColor: AppColors.muted,
                 side: const BorderSide(color: AppColors.line),
               ),
@@ -237,7 +237,7 @@ class _ResultScreenState extends State<ResultScreen> {
       tiles.add(_DetectTile(
         title: 'البشرة',
         value: skin['tone'] as String,
-        sub: 'تحت اللون: ${skin['undertone']}',
+        sub: 'الطابع: ${skin['undertone']}',
         swatch: hexColor(skin['hex'] as String),
       ));
     }
@@ -253,12 +253,12 @@ class _ResultScreenState extends State<ResultScreen> {
     final shoe = r.shoe;
     tiles.add(_DetectTile(
       title: 'الحذاء',
-      value: shoe == null ? 'ما ظهر بالصورة' : shoe['label'] as String,
-      sub: shoe == null ? null : (shoe['ok'] == true ? 'مناسب للمناسبة' : 'مو أنسب خيار'),
+      value: shoe == null ? 'لا يظهر في الصورة' : shoe['label'] as String,
+      sub: shoe == null ? null : (shoe['ok'] == true ? 'مناسب للمناسبة' : 'ليس الخيار الأنسب'),
       icon: Icons.ice_skating_rounded,
       state: shoe == null ? null : shoe['ok'] as bool,
     ));
-    tiles.add(_DetectTile(title: 'الستايل', value: r.styleLabel.replaceAll(RegExp(r'\s*\(.*\)'), ''), icon: Icons.style_rounded));
+    tiles.add(_DetectTile(title: 'النمط', value: r.styleLabel.replaceAll(RegExp(r'\s*\(.*\)'), ''), icon: Icons.style_rounded));
 
     return LayoutBuilder(builder: (context, c) {
       final w = (c.maxWidth - 10) / 2;
@@ -281,7 +281,7 @@ class _Chip extends StatelessWidget {
           border: Border.all(color: AppColors.line),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 16, color: AppColors.gold),
+          Icon(icon, size: 16, color: AppColors.rose),
           const SizedBox(width: 6),
           Text(text, style: const TextStyle(fontSize: 13.5)),
         ]),
@@ -307,10 +307,10 @@ class _DetectTile extends StatelessWidget {
           height: 40,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: swatch ?? (stateColor ?? AppColors.gold).withValues(alpha: .15),
+            color: swatch ?? (stateColor ?? AppColors.rose).withValues(alpha: .15),
             border: Border.all(color: Colors.white.withValues(alpha: .18)),
           ),
-          child: swatch == null ? Icon(icon, color: stateColor ?? AppColors.gold, size: 22) : null,
+          child: swatch == null ? Icon(icon, color: stateColor ?? AppColors.rose, size: 22) : null,
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -338,7 +338,7 @@ class _ProbBar extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(label, style: TextStyle(fontSize: 14.5, fontWeight: highlight ? FontWeight.w600 : FontWeight.w400))),
-            Text('${(value * 100).toStringAsFixed(1)}%', style: TextStyle(color: highlight ? AppColors.teal : AppColors.muted, fontSize: 14)),
+            Text('${(value * 100).toStringAsFixed(1)}%', style: TextStyle(color: highlight ? AppColors.champagne : AppColors.muted, fontSize: 14)),
           ]),
           const SizedBox(height: 6),
           TweenAnimationBuilder<double>(
@@ -351,7 +351,7 @@ class _ProbBar extends StatelessWidget {
                 value: v,
                 minHeight: 9,
                 backgroundColor: Colors.white.withValues(alpha: .07),
-                color: highlight ? AppColors.teal : AppColors.teal.withValues(alpha: .45),
+                color: highlight ? AppColors.champagne : AppColors.champagne.withValues(alpha: .45),
               ),
             ),
           ),

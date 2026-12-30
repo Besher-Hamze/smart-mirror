@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-سيرفر تطبيق الموبايل (Flutter) للمرآة الذكية.
+خادم تطبيق LookWise (Flutter).
 بيستعمل نفس التحليل الموجود بـ app.py وبيرجّع النتيجة كـ JSON.
 
 التشغيل:
@@ -26,15 +26,15 @@ from PIL import Image, UnidentifiedImageError
 
 import app as mirror
 
-api = FastAPI(title="Smart Mirror API")
+api = FastAPI(title="LookWise API")
 api.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 HIJAB = {"auto": "تلقائي", "yes": "نعم", "no": "لا"}
 OCCASION_ICONS = {
     "الجامعة": "school",
-    "اجتماع / شغل": "work",
-    "مع الرفقات": "friends",
-    "مع الخطيبة / موعد": "date",
+    "اجتماع / عمل": "work",
+    "مع الأصدقاء": "friends",
+    "موعد": "date",
     "مناسبة رسمية (عرس/حفلة)": "formal",
     "رياضة": "sport",
 }
@@ -55,14 +55,17 @@ async def analyze(image: UploadFile = File(...), occasion: str = Form(...), hija
     if occasion not in mirror.OCCASIONS:
         raise HTTPException(400, "المناسبة غير معروفة")
     if hijab not in HIJAB:
-        raise HTTPException(400, "قيمة الحجاب لازم تكون auto أو yes أو no")
+        raise HTTPException(400, "قيمة الحجاب يجب أن تكون auto أو yes أو no")
     try:
         img = Image.open(io.BytesIO(await image.read()))
         img.load()
     except (UnidentifiedImageError, OSError):
-        raise HTTPException(400, "الملف مو صورة صالحة")
+        raise HTTPException(400, "الملف ليس صورة صالحة")
 
-    r = mirror.run_analysis(img, occasion, HIJAB[hijab])
+    try:
+        r = mirror.run_analysis(img, occasion, HIJAB[hijab])
+    except mirror.NoPersonError as e:
+        raise HTTPException(422, str(e))
     buf = io.BytesIO()
     r.pop("overlay").save(buf, format="JPEG", quality=85)
     r["overlay_jpg"] = base64.b64encode(buf.getvalue()).decode()
@@ -87,7 +90,7 @@ def local_ips():
 
 if __name__ == "__main__":
     mirror.load_models()
-    print("\n[+] حط واحد من هالعناوين بإعدادات التطبيق:")
+    print("\n[+] ضع أحد هذه العناوين في إعدادات التطبيق:")
     for ip in local_ips():
         print(f"    http://{ip}:8000")
     print("    (على محاكي أندرويد: http://10.0.2.2:8000)\n")

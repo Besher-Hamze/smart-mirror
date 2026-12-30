@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'theme.dart';
 
-/// المناسبات لازم تطابق أسماء OCCASIONS بـ app.py حرفياً.
+/// المناسبات يجب أن تطابق أسماء OCCASIONS في app.py حرفياً.
 class Occasion {
   final String name;
   final String label;
@@ -17,9 +17,9 @@ class Occasion {
 
 const occasions = [
   Occasion('الجامعة', 'الجامعة', Icons.school_rounded),
-  Occasion('اجتماع / شغل', 'الشغل', Icons.work_rounded),
-  Occasion('مع الرفقات', 'الرفقات', Icons.groups_rounded),
-  Occasion('مع الخطيبة / موعد', 'موعد', Icons.favorite_rounded),
+  Occasion('اجتماع / عمل', 'العمل', Icons.work_rounded),
+  Occasion('مع الأصدقاء', 'الأصدقاء', Icons.groups_rounded),
+  Occasion('موعد', 'موعد', Icons.favorite_rounded),
   Occasion('مناسبة رسمية (عرس/حفلة)', 'مناسبة رسمية', Icons.celebration_rounded),
   Occasion('رياضة', 'رياضة', Icons.fitness_center_rounded),
 ];
@@ -29,7 +29,11 @@ Occasion occasionByName(String name) =>
 
 class ApiException implements Exception {
   final String message;
-  const ApiException(this.message);
+  final int? status;
+  const ApiException(this.message, [this.status]);
+
+  /// الخادم ما لقى شخص بالصورة.
+  bool get noPerson => status == 422;
   @override
   String toString() => message;
 }
@@ -83,7 +87,7 @@ class AnalysisResult {
 
   /// نص قصير للقراءة بالصوت وللمشاركة.
   String summary({int tipCount = 2}) {
-    final b = StringBuffer('نتيجتك $total من مية، ${levelLabel(level)}. ');
+    final b = StringBuffer('نتيجتك $total من مئة، ${levelLabel(level)}. ');
     for (final t in tips.where((t) => !t.startsWith('فكرة')).take(tipCount)) {
       b.write('$t. ');
     }
@@ -117,13 +121,14 @@ class Api {
     try {
       res = await http.Response.fromStream(await req.send().timeout(const Duration(seconds: 150)));
     } on TimeoutException {
-      throw const ApiException('التحليل أخد وقت طويل. جرّب مرة تانية.');
+      throw const ApiException('استغرق التحليل وقتاً طويلاً. حاول مرة أخرى.');
     } catch (_) {
-      throw const ApiException('ما قدرنا نوصل للسيرفر. تأكد إنو شغّال وإنو العنوان صح بالإعدادات.');
+      throw const ApiException('تعذّر الاتصال بالخادم. تأكد من تشغيله ومن صحة العنوان في الإعدادات.');
     }
     final body = jsonDecode(utf8.decode(res.bodyBytes));
     if (res.statusCode != 200) {
-      throw ApiException(body is Map && body['detail'] is String ? body['detail'] as String : 'صار خطأ بالسيرفر (${res.statusCode}).');
+      throw ApiException(
+          body is Map && body['detail'] is String ? body['detail'] as String : 'حدث خطأ في الخادم (${res.statusCode}).', res.statusCode);
     }
     return AnalysisResult(body as Map<String, dynamic>);
   }

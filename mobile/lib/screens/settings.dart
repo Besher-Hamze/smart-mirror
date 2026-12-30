@@ -48,7 +48,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
           Text('الإعدادات', style: display(26, weight: FontWeight.w700)),
-          const SectionTitle('عنوان السيرفر', Icons.dns_rounded),
+          const SectionTitle('عنوان الخادم', Icons.dns_rounded),
           GlassCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               TextField(
@@ -77,14 +77,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icon(_test! ? Icons.check_circle_rounded : Icons.error_rounded, color: _test! ? AppColors.good : AppColors.bad, size: 20),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(_test! ? 'متصل بالسيرفر' : 'ما في اتصال. تأكد إنو السيرفر شغّال وإنكم على نفس الواي فاي.',
+                    child: Text(_test! ? 'تم الاتصال بالخادم' : 'لا يوجد اتصال. تأكد من تشغيل الخادم ومن اتصال الجهازين بالشبكة نفسها.',
                         style: TextStyle(color: _test! ? AppColors.good : AppColors.bad, fontSize: 14)),
                   ),
                 ]),
               ],
               const SizedBox(height: 14),
-              const _Help('١. شغّل على الكمبيوتر:', 'python server.py'),
-              const _Help('٢. انسخ العنوان اللي بيطبعه وحطه فوق. الموبايل والكمبيوتر لازم يكونوا على نفس الواي فاي.', null),
+              const _Help('١. شغّل على الحاسوب:', 'python server.py'),
+              const _Help('٢. انسخ العنوان الذي يظهر وضعه في الحقل أعلاه. يجب أن يكون الهاتف والحاسوب على شبكة الواي فاي نفسها.', null),
               const _Help('على محاكي أندرويد:', 'http://10.0.2.2:8000'),
             ]),
           ),
@@ -94,15 +94,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: SwitchListTile(
               value: _store.autoSpeak,
               onChanged: _store.setAutoSpeak,
-              activeThumbColor: AppColors.gold,
-              title: const Text('اقرالي النتيجة تلقائياً'),
-              subtitle: const Text('تنبيه صوتي بالنتيجة وأهم الاقتراحات قبل ما تطلع', style: TextStyle(color: AppColors.muted, fontSize: 13)),
+              activeThumbColor: Colors.white,
+              activeTrackColor: AppColors.wine,
+              title: const Text('قراءة النتيجة صوتياً تلقائياً'),
+              subtitle: const Text('تنبيه صوتي بالنتيجة وأهم الاقتراحات قبل الخروج', style: TextStyle(color: AppColors.muted, fontSize: 13)),
             ),
           ),
           const SectionTitle('عن المشروع', Icons.info_rounded),
           GlassCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('نظام ذكي لفحص المظهر والتنبيه قبل مغادرة المنزل', style: display(16, height: 1.5)),
+              Text('$appName – $appTagline', style: display(16, height: 1.5)),
+              const SizedBox(height: 4),
+              const Text('نظام ذكي لفحص المظهر والتنبيه قبل مغادرة المنزل', style: TextStyle(color: AppColors.muted, fontSize: 13.5)),
               const SizedBox(height: 10),
               const _Info('الجامعة', 'جامعة إيبلا الخاصة · قسم المعلوماتية والاتصالات'),
               const _Info('إعداد', 'سعاد علي حاج حسين · ميس الريم أحمد المحمد'),
@@ -131,7 +134,7 @@ class _Help extends StatelessWidget {
               margin: const EdgeInsets.only(top: 4),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(color: Colors.white.withValues(alpha: .06), borderRadius: BorderRadius.circular(8)),
-              child: Text(code!, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: AppColors.teal)),
+              child: Text(code!, textDirection: TextDirection.ltr, style: const TextStyle(fontFamily: 'monospace', fontSize: 13, color: AppColors.champagne)),
             ),
         ]),
       );

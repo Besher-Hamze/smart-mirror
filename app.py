@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-المراة الذكية (Smart Mirror) - تشتغل بالكامل على جهازك بدون أي API خارجي.
+LookWise (المرآة الذكية) - تشتغل بالكامل على جهازك بدون أي API خارجي.
 
 الموديلات (بتنزل تلقائياً أول مرة من Hugging Face وبعدها بتنحفظ بالكاش):
   1) mattmdjaga/segformer_b2_clothes  -> تقسيم الجسم والملابس (وجه، شعر، قميص، بنطال، حذاء...)
@@ -200,7 +200,7 @@ def analyze_skin(rgb: np.ndarray, face: np.ndarray):
 PALETTE_BY_UNDERTONE = {
     "دافئ": ["كريمي", "جملي", "أخضر زيتي", "طوبي", "خردلي", "أخضر غامق", "بني"],
     "بارد": ["كحلي", "عنابي", "أزرق", "بنفسجي", "رمادي", "وردي", "أخضر غامق"],
-    "محايد": ["أغلب الألوان بتناسبك، جرّب الكحلي والأخضر الغامق والعنابي والبيج"],
+    "محايد": ["معظم الألوان تناسبك، جرّب الكحلي والأخضر الغامق والعنابي والبيج"],
 }
 
 
@@ -221,22 +221,22 @@ def evaluate_harmony(colors: dict):
     if n >= 3:
         score -= 30
         names = "، ".join(v["name"] for v in strong.values())
-        notes.append((False, f"فيه {n} ألوان قوية بنفس الوقت ({names})",
-                      "خلّي لون قوي واحد بس، وباقي القطع بألوان هادئة (أسود/أبيض/رمادي/كحلي/بيج)"))
+        notes.append((False, f"توجد {n} ألوان قوية في الوقت نفسه ({names})",
+                      "اكتفِ بلون قوي واحد، واجعل باقي القطع بألوان هادئة (أسود، أبيض، رمادي، كحلي، بيج)"))
     elif n == 2:
         a, b = list(strong.values())
         d = hue_diff(a, b)
         if d <= 40:
-            notes.append((True, f"{a['name']} و{b['name']} من نفس العائلة اللونية: متناسقين", None))
+            notes.append((True, f"{a['name']} و{b['name']} من العائلة اللونية نفسها، وهما متناسقان", None))
         elif 150 <= d <= 210:
             score -= 5
-            notes.append((True, f"{a['name']} و{b['name']} ألوان متقابلة: مقبولة إذا واحد منهم أساسي والثاني بسيط", None))
+            notes.append((True, f"{a['name']} و{b['name']} لونان متقابلان، ويكون ذلك مقبولاً إذا كان أحدهما أساسياً والآخر بسيطاً", None))
         else:
             score -= 20
-            notes.append((False, f"{a['name']} مع {b['name']} مو متناسقين",
-                          "بدّل وحدة من القطعتين بلون حيادي"))
+            notes.append((False, f"{a['name']} و{b['name']} غير متناسقين",
+                          "استبدل إحدى القطعتين بلون حيادي"))
     elif n == 1:
-        notes.append((True, "لون بارز واحد مع ألوان هادئة: توازن ممتاز", None))
+        notes.append((True, "لون بارز واحد مع ألوان هادئة، وهذا توازن ممتاز", None))
     else:
         notes.append((True, "ألوان هادئة ومتوازنة", None))
 
@@ -246,20 +246,20 @@ def evaluate_harmony(colors: dict):
         dE = float(np.linalg.norm(upper["lab"] - bottom["lab"]))
         if dE < 12:
             if upper["neutral"]:
-                notes.append((True, "لبس بلون واحد تقريباً (Monochrome): أنيق إذا اختلفت الخامات", None))
+                notes.append((True, "لباس بلون واحد تقريباً (Monochrome)، وهو أنيق إذا اختلفت الخامات", None))
             else:
                 score -= 10
-                notes.append((False, "لون الأعلى والأسفل متطابقين تقريباً",
-                              "كسّر اللون بقطعة أفتح أو أغمق (جاكيت، حزام، بنطال بلون حيادي)"))
+                notes.append((False, "لونا القطعة العلوية والسفلية متطابقان تقريباً",
+                              "اكسر اللون بقطعة أفتح أو أغمق (سترة، حزام، بنطال بلون حيادي)"))
         elif dE >= 25:
-            notes.append((True, "في تباين حلو بين الأعلى والأسفل", None))
+            notes.append((True, "يوجد تباين جميل بين القطعة العلوية والسفلية", None))
 
     shoes = colors.get("shoes")
     if shoes and shoes["neutral"]:
-        notes.append((True, f"الحذاء ({shoes['name']}) حيادي وبيركب مع أي لبس", None))
+        notes.append((True, f"الحذاء ({shoes['name']}) حيادي ويناسب أي لباس", None))
     elif shoes and not shoes["neutral"] and n >= 2:
         score -= 5
-        notes.append((False, f"الحذاء ({shoes['name']}) بيضيف لون قوي زيادة", "جرّب حذاء أسود/أبيض/بني"))
+        notes.append((False, f"الحذاء ({shoes['name']}) يضيف لوناً قوياً زائداً", "جرّب حذاءً أسود أو أبيض أو بنياً"))
 
     return max(score, 0), notes
 
@@ -269,52 +269,52 @@ def evaluate_harmony(colors: dict):
 # ----------------------------------------------------------------------------
 STYLES = {  # key: (نص CLIP, اسم عربي)
     "formal": ("a person wearing formal business attire, suit or elegant dress shirt", "رسمي"),
-    "smart": ("a person wearing smart casual clothes, neat and stylish", "نص رسمي (Smart Casual)"),
+    "smart": ("a person wearing smart casual clothes, neat and stylish", "شبه رسمي (Smart Casual)"),
     "casual": ("a person wearing casual everyday clothes like t-shirt and jeans", "كاجوال"),
     "sport": ("a person wearing sportswear or gym clothes", "رياضي"),
 }
 SHOES = {
-    "sneakers": ("a photo of sneakers", "سنيكرز/رياضي"),
+    "sneakers": ("a photo of sneakers", "حذاء رياضي"),
     "formal": ("a photo of formal leather dress shoes", "حذاء رسمي"),
-    "sandals": ("a photo of sandals or flip-flops", "صندل/شبشب"),
-    "boots": ("a photo of boots", "بوط"),
-    "heels": ("a photo of high heels", "كعب عالي"),
-    "flats": ("a photo of flat ballet shoes or loafers", "حذاء مسطح/لوفر"),
+    "sandals": ("a photo of sandals or flip-flops", "صندل"),
+    "boots": ("a photo of boots", "جزمة (بوت)"),
+    "heels": ("a photo of high heels", "كعب عالٍ"),
+    "flats": ("a photo of flat ballet shoes or loafers", "حذاء مسطح أو لوفر"),
 }
 OCCASIONS = {
     "الجامعة": {
         "fit": {"formal": 0.6, "smart": 1.0, "casual": 0.9, "sport": 0.3},
         "shoes_ok": {"sneakers", "flats", "boots", "formal"},
-        "ideas": ["كاجوال مرتب: قميص/تيشرت نظيف + جينز أو بنطال قماش + سنيكرز نظيف",
-                  "طبقة خفيفة (جاكيت/كارديجان) بلون حيادي بتعطي مظهر مرتب"],
+        "ideas": ["إطلالة كاجوال مرتبة: قميص أو تيشرت نظيف مع جينز أو بنطال قماشي وحذاء رياضي نظيف",
+                  "طبقة خفيفة (سترة أو كارديجان) بلون حيادي تمنح مظهراً مرتباً"],
     },
-    "اجتماع / شغل": {
+    "اجتماع / عمل": {
         "fit": {"formal": 1.0, "smart": 0.9, "casual": 0.3, "sport": 0.0},
         "shoes_ok": {"formal", "flats", "heels"},
-        "ideas": ["قميص/بلوزة بلون هادئ (أبيض، سماوي، بيج) + بنطال قماش (كحلي/رمادي/أسود)",
-                  "جاكيت أو بليزر بيرفع الرسمية، وحذاء جلد نظيف ومصقول"],
+        "ideas": ["قميص أو بلوزة بلون هادئ (أبيض، سماوي، بيج) مع بنطال قماشي (كحلي، رمادي، أسود)",
+                  "السترة أو البليزر ترفع مستوى الرسمية، مع حذاء جلدي نظيف ومصقول"],
     },
-    "مع الرفقات": {
+    "مع الأصدقاء": {
         "fit": {"formal": 0.3, "smart": 0.8, "casual": 1.0, "sport": 0.7},
         "shoes_ok": {"sneakers", "boots", "flats", "formal", "sandals"},
-        "ideas": ["تيشرت/هودي مريح + جينز + سنيكرز", "جرّب لون بارز واحد وخلي الباقي هادئ"],
+        "ideas": ["تيشرت أو هودي مريح مع جينز وحذاء رياضي", "جرّب لوناً بارزاً واحداً واجعل الباقي هادئاً"],
     },
-    "مع الخطيبة / موعد": {
+    "موعد": {
         "fit": {"formal": 0.7, "smart": 1.0, "casual": 0.6, "sport": 0.1},
         "shoes_ok": {"formal", "boots", "flats", "heels", "sneakers"},
-        "ideas": ["Smart Casual: قميص/بلوزة بلون يناسب بشرتك + جينز غامق أو بنطال قماش",
-                  "حذاء نظيف ومرتب، وانتبه للتفاصيل: شعر مرتب وعطر خفيف"],
+        "ideas": ["إطلالة شبه رسمية: قميص أو بلوزة بلون يناسب بشرتك مع جينز غامق أو بنطال قماشي",
+                  "حذاء نظيف ومرتب، مع الانتباه إلى التفاصيل: شعر مرتب وعطر خفيف"],
     },
     "مناسبة رسمية (عرس/حفلة)": {
         "fit": {"formal": 1.0, "smart": 0.7, "casual": 0.1, "sport": 0.0},
         "shoes_ok": {"formal", "heels", "flats"},
-        "ideas": ["بدلة أو لبس أنيق بألوان غامقة (كحلي، أسود، عنابي) مع حذاء رسمي",
-                  "إكسسوار بسيط (ساعة/ربطة عنق/إيشارب أنيق) بيكمّل المظهر"],
+        "ideas": ["بدلة أو لباس أنيق بألوان غامقة (كحلي، أسود، عنابي) مع حذاء رسمي",
+                  "إكسسوار بسيط (ساعة، ربطة عنق، وشاح أنيق) يكمّل المظهر"],
     },
     "رياضة": {
         "fit": {"formal": 0.0, "smart": 0.2, "casual": 0.6, "sport": 1.0},
         "shoes_ok": {"sneakers"},
-        "ideas": ["لبس رياضي مريح من خامات تتنفس + سنيكرز رياضي"],
+        "ideas": ["لباس رياضي مريح من خامات تسمح بالتهوية مع حذاء رياضي"],
     },
 }
 
@@ -346,8 +346,18 @@ def _to_pil(image) -> Image.Image:
     elif isinstance(image, str):
         img = Image.open(image)
     else:
-        raise TypeError("الصورة وصلت بصيغة ما بنقدر نقرأها")
+        raise TypeError("تعذّرت قراءة صيغة الصورة")
     return ImageOps.exif_transpose(img).convert("RGB")
+
+
+NO_PERSON_MSG = "لم يتم التعرف على الشكل أو الصورة"
+MIN_PERSON_RATIO = 0.03    # أقل نسبة من بكسلات الصورة للشخص كله
+MIN_FACE_RATIO = 0.0005    # لازم يبين وجه
+MIN_CLOTHES_RATIO = 0.02   # ولازم تبين ملابس (النموذج أحياناً بيتخيّل ملابس بالخلفية بدون وجه)
+
+
+class NoPersonError(ValueError):
+    """ما في شخص واضح بالصورة."""
 
 
 def run_analysis(image, occasion, hijab_opt):
@@ -357,6 +367,13 @@ def run_analysis(image, occasion, hijab_opt):
     rgb = np.array(img)
     seg = segment(img)
     occ = OCCASIONS[occasion]
+
+    # --- هل في شخص بالصورة؟ ---
+    person = seg != NAME2ID.get("Background", 0)
+    clothes = mask_of(seg, "Upper-clothes", "Dress", "Pants", "Skirt")
+    if (person.mean() < MIN_PERSON_RATIO or mask_of(seg, "Face").mean() < MIN_FACE_RATIO
+            or clothes.mean() < MIN_CLOTHES_RATIO):
+        raise NoPersonError(NO_PERSON_MSG)
 
     face = mask_of(seg, "Face")
     hair = mask_of(seg, "Hair")
@@ -374,7 +391,7 @@ def run_analysis(image, occasion, hijab_opt):
 
     # --- ألوان القطع ---
     parts = {
-        "top": ("القميص / التيشرت", mask_of(seg, "Upper-clothes")),
+        "top": ("القطعة العلوية", mask_of(seg, "Upper-clothes")),
         "dress": ("الفستان", mask_of(seg, "Dress")),
         "bottom": ("البنطال / التنورة", mask_of(seg, "Pants", "Skirt")),
         "shoes": ("الحذاء", mask_of(seg, "Left-shoe", "Right-shoe")),
@@ -405,7 +422,7 @@ def run_analysis(image, occasion, hijab_opt):
         hair_neat = bool(p[0] >= 0.5)
         hair_text = f"{'مرتب ✅' if hair_neat else 'غير مرتب ⚠️'} (ثقة تقريبية {max(p) * 100:.0f}%)"
     else:
-        hair_text = "مو ظاهر بالصورة"
+        hair_text = "لا يظهر في الصورة"
 
     # --- نوع الحذاء ---
     shoe_key, shoe_ok = None, None
@@ -435,31 +452,31 @@ def run_analysis(image, occasion, hijab_opt):
     if hair_neat is False:
         total -= 5
     total = int(max(0, min(100, round(total))))
-    verdict = ("ممتاز 🔥" if total >= 85 else "كتير منيح 👌" if total >= 70
-               else "مقبول مع شوية تعديلات 🙂" if total >= 55 else "بدو تغيير 🔄")
+    verdict = ("ممتاز 🔥" if total >= 85 else "جيد جداً 👌" if total >= 70
+               else "مقبول مع بعض التعديلات 🙂" if total >= 55 else "يحتاج إلى تغيير 🔄")
 
     # --- الاقتراحات ---
     tips = []
     if fit < 0.6:
-        tips.append(f"لبسك الحالي أقرب لستايل «{STYLES[best_style][1]}» وهاي المناسبة بتحتاج ستايل أرسمي/أنسب.")
+        tips.append(f"لباسك الحالي أقرب إلى نمط «{STYLES[best_style][1]}»، وهذه المناسبة تحتاج إلى نمط أنسب.")
     for ok, text, fix in notes:
         if not ok and fix:
             tips.append(fix)
     if shoe_ok is False:
         okn = "، ".join(SHOES[k][1] for k in occ["shoes_ok"])
-        tips.append(f"الحذاء ({SHOES[shoe_key][1]}) مو أنسب خيار للمناسبة، جرّب: {okn}")
+        tips.append(f"الحذاء ({SHOES[shoe_key][1]}) ليس الخيار الأنسب لهذه المناسبة، جرّب: {okn}")
     if hair_neat is False:
-        tips.append("رتّب شعرك شوي (سيروم/مشط) قبل ما تطلع.")
+        tips.append("رتّب شعرك قليلاً قبل الخروج.")
     if covered and "head" in colors:
-        tips.append("لون الحجاب بيكون أحلى إذا كان حيادي أو من نفس عائلة لون القميص.")
+        tips.append("يبدو الحجاب أجمل إذا كان لونه حيادياً أو من عائلة لون القطعة العلوية نفسها.")
     for idea in occ["ideas"]:
         tips.append("فكرة: " + idea)
     if skin:
         pal = PALETTE_BY_UNDERTONE[skin["undertone"]]
-        tips.append("ألوان بتناسب درجة بشرتك: " + "، ".join(pal))
+        tips.append("ألوان تناسب درجة بشرتك: " + "، ".join(pal))
     missing = [lbl for k, lbl in (("bottom", "البنطال"), ("shoes", "الحذاء")) if k not in colors and "dress" not in colors]
     if missing:
-        tips.append("ما ظهر بالصورة: " + "، ".join(missing) + " — وقّف بحيث يبين جسمك كامل.")
+        tips.append("لا يظهر في الصورة: " + "، ".join(missing) + ". قف بحيث يظهر جسمك كاملاً.")
 
     level = ("excellent" if total >= 85 else "very_good" if total >= 70
              else "ok" if total >= 55 else "change")
@@ -488,25 +505,30 @@ def run_analysis(image, occasion, hijab_opt):
 
 def analyze(image, occasion, hijab_opt):
     if image is None:
-        gr.Warning("ما في صورة. افتح الكاميرا ووقّف قدامها، أو ارفع صورة، وبعدين اضغط حلّل.")
+        gr.Warning("لا توجد صورة. افتح الكاميرا وقف أمامها، أو ارفع صورة، ثم اضغط «حلّل».")
         yield (
             None,
-            "<div dir='rtl' style='font-size:18px'>⚠️ ما في صورة. افتح الكاميرا ووقّف قدامها، أو ارفع صورة، وبعدين اضغط «حلّل».</div>",
+            "<div dir='rtl' style='font-size:18px'>⚠️ لا توجد صورة. افتح الكاميرا وقف أمامها، أو ارفع صورة، ثم اضغط «حلّل».</div>",
         )
         return
 
-    yield None, "<div dir='rtl' style='font-size:18px'>جاري التحليل... لا تقفل الصفحة.</div>"
-    r = run_analysis(image, occasion, hijab_opt)
+    yield None, "<div dir='rtl' style='font-size:18px'>جارٍ التحليل... لا تغلق الصفحة.</div>"
+    try:
+        r = run_analysis(image, occasion, hijab_opt)
+    except NoPersonError as e:
+        gr.Warning(str(e))
+        yield None, f"<div dir='rtl' style='font-size:18px'>⚠️ {e}. تأكد من وقوفك أمام الكاميرا وظهور جسمك بوضوح.</div>"
+        return
 
     # --- HTML ---
     rows = [f"<li><b>{p['label']}:</b> {swatch(p['hex'], p['name'])}</li>" for p in r["parts"]]
     skin = r["skin"]
     if skin:
-        rows.insert(0, f"<li><b>لون البشرة:</b> {swatch(skin['hex'], skin['tone'])} — تحت اللون: {skin['undertone']}</li>")
+        rows.insert(0, f"<li><b>لون البشرة:</b> {swatch(skin['hex'], skin['tone'])} ، والطابع: {skin['undertone']}</li>")
     rows.append(f"<li><b>الشعر:</b> {r['hair']['text']}</li>")
     if r["shoe"]:
         rows.append(f"<li><b>نوع الحذاء:</b> {r['shoe']['label']}</li>")
-    rows.append(f"<li><b>ستايل اللبس:</b> {r['style']['label']}</li>")
+    rows.append(f"<li><b>نمط اللباس:</b> {r['style']['label']}</li>")
 
     harmony_html = "".join(f"<li>{'✅' if n['ok'] else '❌'} {n['text']}</li>" for n in r["notes"])
     tips_html = "".join(f"<li>{t}</li>" for t in r["tips"])
@@ -515,11 +537,11 @@ def analyze(image, occasion, hijab_opt):
     <div dir="rtl" style="text-align:right;line-height:1.9;font-size:16px">
       <h2>النتيجة: {r['total']}/100 — {r['verdict']}</h2>
       <p>المناسبة: <b>{occasion}</b> | تناسق الألوان: <b>{r['harmony']}/100</b></p>
-      <h3>🔍 اللي شافه النظام</h3><ul>{''.join(rows)}</ul>
+      <h3>🔍 ما رصده النظام</h3><ul>{''.join(rows)}</ul>
       <h3>🎨 تناسق الألوان</h3><ul>{harmony_html}</ul>
       <h3>💡 اقتراحات</h3><ul>{tips_html}</ul>
-      <p style="opacity:.7;font-size:13px">ملاحظة: النتائج تقديرية وبتتأثر بالإضاءة وجودة الكاميرا.
-      الحجاب والشعر أصعب نقطتين على الموديلات الجاهزة؛ إذا النتيجة غلط استخدم خيار «الحجاب» يدوياً.</p>
+      <p style="opacity:.7;font-size:13px">ملاحظة: النتائج تقديرية وتتأثر بالإضاءة وجودة الكاميرا.
+      الحجاب والشعر أصعب نقطتين على النماذج الجاهزة؛ إذا كانت النتيجة غير صحيحة فاستخدم خيار «الحجاب» يدوياً.</p>
     </div>
     """
     yield r["overlay"], html
@@ -553,11 +575,12 @@ async (image, occasion, hijab) => {
 
 
 def build_ui():
-    with gr.Blocks(title="المراة الذكية") as demo:
+    with gr.Blocks(title="LookWise") as demo:
         gr.Markdown(
-            "# 🪞 المراة الذكية\n"
-            "ارفع صورة بجسمك كامل، أو افتح الكاميرا ووقّف قدامها، وبعدين اضغط «حلّل».\n"
-            "إذا الكاميرا مفتوحة، الزر بياخد اللقطة الحالية لحاله."
+            "# 🪞 LookWise\n"
+            "### لوك وايز – مستشارك الذكي لإطلالة مثالية\n"
+            "ارفع صورة يظهر فيها جسمك كاملاً، أو افتح الكاميرا وقف أمامها، ثم اضغط «حلّل».\n"
+            "إذا كانت الكاميرا مفتوحة، يلتقط الزر الصورة الحالية تلقائياً."
         )
         with gr.Row():
             with gr.Column():
@@ -567,8 +590,8 @@ def build_ui():
                     label="الكاميرا / رفع صورة",
                     webcam_options=gr.WebcamOptions(mirror=True),
                 )
-                occ = gr.Dropdown(list(OCCASIONS.keys()), value="الجامعة", label="وين رايح؟")
-                hij = gr.Radio(["تلقائي", "نعم", "لا"], value="تلقائي", label="هل في حجاب؟")
+                occ = gr.Dropdown(list(OCCASIONS.keys()), value="الجامعة", label="إلى أين تذهب؟")
+                hij = gr.Radio(["تلقائي", "نعم", "لا"], value="تلقائي", label="هل يوجد حجاب؟")
                 btn = gr.Button("حلّل", variant="primary")
             with gr.Column():
                 out_img = gr.Image(label="تقسيم الجسم والملابس")

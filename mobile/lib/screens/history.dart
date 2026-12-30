@@ -30,7 +30,7 @@ class HistoryScreen extends StatelessWidget {
                 ),
             ]),
             const SizedBox(height: 4),
-            Text('آخر ${Store.maxHistory} تحليل محفوظين على جهازك', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
+            Text('آخر ${Store.maxHistory} تحليلاً محفوظة على جهازك', style: const TextStyle(color: AppColors.muted, fontSize: 14)),
             const SizedBox(height: 18),
             if (items.isEmpty)
               const _Empty()
@@ -66,7 +66,7 @@ class HistoryScreen extends StatelessWidget {
       builder: (c) => AlertDialog(
         backgroundColor: AppColors.surface,
         title: const Text('مسح السجل؟'),
-        content: const Text('رح تنحذف كل التحليلات المحفوظة.'),
+        content: const Text('ستُحذف جميع التحليلات المحفوظة.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء')),
           TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('مسح', style: TextStyle(color: AppColors.bad))),
@@ -105,7 +105,7 @@ class _HistoryTile extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(o.icon, size: 16, color: AppColors.gold),
+                Icon(o.icon, size: 16, color: AppColors.rose),
                 const SizedBox(width: 6),
                 Text(o.label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5)),
               ]),
@@ -169,7 +169,7 @@ class _TrendCard extends StatelessWidget {
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(6),
-                            color: i == last.length - 1 ? AppColors.gold : AppColors.teal.withValues(alpha: .55),
+                            color: i == last.length - 1 ? AppColors.rose : AppColors.wine,
                           ),
                         ),
                       ),
@@ -180,7 +180,7 @@ class _TrendCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const Text('آخر التحليلات، والذهبي هو الأحدث', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+        const Text('آخر التحليلات، والعمود الوردي هو الأحدث', style: TextStyle(color: AppColors.muted, fontSize: 12)),
       ]),
     );
   }
@@ -204,11 +204,11 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 80),
         child: Column(children: [
-          Icon(Icons.history_rounded, size: 64, color: AppColors.gold.withValues(alpha: .6)),
+          Icon(Icons.history_rounded, size: 64, color: AppColors.rose.withValues(alpha: .6)),
           const SizedBox(height: 14),
-          Text('لسا ما في تحليلات', style: display(18)),
+          Text('لا توجد تحليلات بعد', style: display(18)),
           const SizedBox(height: 6),
-          const Text('أول ما تحلل مظهرك، رح تلاقي النتيجة هون.', style: TextStyle(color: AppColors.muted)),
+          const Text('ستظهر نتائجك هنا بعد أول تحليل.', style: TextStyle(color: AppColors.muted)),
         ]),
       );
 }
